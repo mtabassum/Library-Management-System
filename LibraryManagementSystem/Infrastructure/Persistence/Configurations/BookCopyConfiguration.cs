@@ -14,6 +14,13 @@ namespace LibraryManagementSystem.Infrastructure.Persistence.Configurations;
                    .OnDelete(DeleteBehavior.Restrict);
         builder.Property<byte[]>("RowVersion")
            .IsRowVersion();
+
+        builder.Property(c => c.CopyCode)
+               .HasMaxLength(20)
+               .IsRequired();
+
+        builder.HasIndex(c => c.CopyCode)
+               .IsUnique();
     }
     }
 
