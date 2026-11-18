@@ -17,6 +17,11 @@ public sealed class BorrowRecordConfiguration : IEntityTypeConfiguration<BorrowR
                .WithMany()
                .HasForeignKey(br => br.MemberId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(br => br.BookCopyId)
+       .IsUnique()
+       .HasFilter("[Status] = 1")
+       .HasDatabaseName("UX_BorrowRecords_ActiveBookCopy");
     }
 }
 

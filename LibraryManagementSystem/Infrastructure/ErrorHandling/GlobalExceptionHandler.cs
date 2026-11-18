@@ -3,8 +3,8 @@ using LibraryManagementSystem.Abstractions.Validation;
 using LibraryManagementSystem.Infrastructure.Middleware;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Infrastructure.ErrorHandling;
     /// <summary>
@@ -43,7 +43,12 @@ namespace LibraryManagementSystem.Infrastructure.ErrorHandling;
                     httpContext, validationException, correlationId, cancellationToken);
             }
 
-            _logger.LogError(exception,
+           if (IsConflict(exception))
+           {
+               return await HandleConflictAsync(httpContext, correlationId, cancellationToken);
+           }
+
+        _logger.LogError(exception,
                 "Unhandled exception on {Method} {Path}. CorrelationId: {CorrelationId}",
                 httpContext.Request.Method,
                 httpContext.Request.Path,
@@ -98,12 +103,54 @@ namespace LibraryManagementSystem.Infrastructure.ErrorHandling;
 
             return true;
         }
+    /// <summary>
+    /// True when two requests changed the same data at the same moment:
+    ///   - DbUpdateConcurrencyException: the copy's RowVersion no longer
+    ///     matched, because someone else saved first.
+    ///   - SqlException 2601 / 2627: a unique index refused a duplicate row
+    ///     (for example, a second active borrowing for the same copy).
+    /// </summary>
+    private static bool IsConflict(Exception exception) =>
+        exception is DbUpdateConcurrencyException
+        || exception is DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } };
 
-        /// <summary>
-        /// Falls back to TraceIdentifier so the handler still works if
-        /// CorrelationIdMiddleware is not registered or failed early.
-        /// </summary>
-        private static string ReadCorrelationId(HttpContext context) =>
+    /// <summary>
+    /// Returns a 409 in the same ProblemDetails shape as everything else,
+    /// so the client shows the title to the librarian. Logged as a warning,
+    /// not an error: it is a timing clash, not a bug.
+    /// </summary>
+    private async ValueTask<bool> HandleConflictAsync(
+        HttpContext httpContext,
+        string correlationId,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogWarning(
+            "Conflicting update on {Method} {Path}. CorrelationId: {CorrelationId}",
+            httpContext.Request.Method,
+            httpContext.Request.Path,
+            correlationId);
+
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status409Conflict,
+            Title = "Someone else changed this record at the same time. Please refresh and try again.",
+            Instance = $"{httpContext.Request.Method} {httpContext.Request.Path}"
+        };
+
+        problem.Extensions["errorCode"] = "Concurrency.Conflict";
+        problem.Extensions["correlationId"] = correlationId;
+
+        httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
+        await httpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Falls back to TraceIdentifier so the handler still works if
+    /// CorrelationIdMiddleware is not registered or failed early.
+    /// </summary>
+    private static string ReadCorrelationId(HttpContext context) =>
             context.Items.TryGetValue(CorrelationIdMiddleware.ItemKey, out var value)
             && value is string id
                 ? id
