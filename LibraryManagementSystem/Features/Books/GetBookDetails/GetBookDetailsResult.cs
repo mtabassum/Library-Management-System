@@ -27,8 +27,7 @@ public sealed record GetBookDetailsResult(
         DateTime? EarliestDueDate);
 
     // Status is sent as text ("Available" / "Borrowed"), the same as
-    // SearchBooksResult.Item, because BookCopyStatus has no explicit numbers.
-    // CopyId travels silently to the Issue screen; CopyCode is what people see.
+    // SearchBooksResult.Item, so the client doesn't depend on enum numbers.
     public sealed record CopyItem(
         int CopyId,
         string CopyCode,

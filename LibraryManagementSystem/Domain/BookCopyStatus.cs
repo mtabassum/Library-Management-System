@@ -2,7 +2,7 @@
 {
     public enum BookCopyStatus
     {
-        Available,
-        Borrowed
+        Available = 1,
+        Borrowed = 2
     }
 }
