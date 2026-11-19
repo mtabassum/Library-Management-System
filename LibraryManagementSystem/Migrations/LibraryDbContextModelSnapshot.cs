@@ -82,11 +82,6 @@ namespace LibraryManagementSystem.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -128,10 +123,7 @@ namespace LibraryManagementSystem.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookCopyId")
-                        .IsUnique()
-                        .HasDatabaseName("UX_BorrowRecords_ActiveBookCopy")
-                        .HasFilter("[Status] = 1");
+                    b.HasIndex("BookCopyId");
 
                     b.HasIndex("MemberId");
 

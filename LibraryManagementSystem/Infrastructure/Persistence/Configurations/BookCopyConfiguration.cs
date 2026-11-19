@@ -12,8 +12,6 @@ namespace LibraryManagementSystem.Infrastructure.Persistence.Configurations;
                    .WithMany()
                    .HasForeignKey(c => c.BookId)
                    .OnDelete(DeleteBehavior.Restrict);
-        builder.Property<byte[]>("RowVersion")
-           .IsRowVersion();
 
         builder.Property(c => c.CopyCode)
                .HasMaxLength(20)

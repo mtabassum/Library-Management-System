@@ -104,20 +104,16 @@ namespace LibraryManagementSystem.Infrastructure.ErrorHandling;
             return true;
         }
     /// <summary>
-    /// True when two requests changed the same data at the same moment:
-    ///   - DbUpdateConcurrencyException: the copy's RowVersion no longer
-    ///     matched, because someone else saved first.
-    ///   - SqlException 2601 / 2627: a unique index refused a duplicate row
-    ///     (for example, a second active borrowing for the same copy).
+    /// True when a unique index refused a duplicate row
+    /// (SqlException 2601 / 2627), for example a repeated ISBN or CopyCode.
     /// </summary>
     private static bool IsConflict(Exception exception) =>
-        exception is DbUpdateConcurrencyException
-        || exception is DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } };
+        exception is DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 } };
 
     /// <summary>
     /// Returns a 409 in the same ProblemDetails shape as everything else,
     /// so the client shows the title to the librarian. Logged as a warning,
-    /// not an error: it is a timing clash, not a bug.
+    /// not an error: it is duplicate data, not a bug.
     /// </summary>
     private async ValueTask<bool> HandleConflictAsync(
         HttpContext httpContext,
@@ -133,11 +129,11 @@ namespace LibraryManagementSystem.Infrastructure.ErrorHandling;
         var problem = new ProblemDetails
         {
             Status = StatusCodes.Status409Conflict,
-            Title = "Someone else changed this record at the same time. Please refresh and try again.",
+            Title = "This change conflicts with existing data. Please refresh and try again.",
             Instance = $"{httpContext.Request.Method} {httpContext.Request.Path}"
         };
 
-        problem.Extensions["errorCode"] = "Concurrency.Conflict";
+        problem.Extensions["errorCode"] = "Data.Conflict";
         problem.Extensions["correlationId"] = correlationId;
 
         httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
