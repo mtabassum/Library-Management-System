@@ -35,14 +35,16 @@ namespace LibraryManagementSystem.Infrastructure.Persistence
         }
 
         private static IQueryable<Member> Filter(
-         IQueryable<Member> members, MemberSearchType searchType, string term) =>
+        IQueryable<Member> members, MemberSearchType searchType, string term) =>
         searchType switch
         {
         MemberSearchType.Id => int.TryParse(term, out var id)
             ? members.Where(m => m.Id == id)
             : members.Where(m => false),
         MemberSearchType.Code => members.Where(m => m.MemberCode.Contains(term)),
-        MemberSearchType.Phone => members.Where(m => m.Phone.Contains(term)),
+        MemberSearchType.Phone => PhoneNumber.DigitsOnly(term) is { Length: > 0 } digits
+        ? members.Where(m => m.Phone.Contains(digits))
+        : members.Where(m => false),
         MemberSearchType.Name => members.Where(m => m.Name.Contains(term)),
         _ => throw new ArgumentOutOfRangeException(nameof(searchType))
         };

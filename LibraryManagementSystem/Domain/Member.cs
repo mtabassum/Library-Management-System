@@ -11,10 +11,17 @@
 
         public bool IsActive => Status == MemberStatus.Active;
 
+        public const int MaxActiveBorrowings = 5;
+
         private Member() { }
 
         public Member(string memberCode, string name, string phone, string address)
         {
+            var digits = PhoneNumber.DigitsOnly(phone);
+            if (digits.Length != PhoneNumber.Length)
+                throw new ArgumentException(
+                    $"A phone number must have exactly {PhoneNumber.Length} digits.", nameof(phone));
+
             MemberCode = memberCode;
             Name = name;
             Phone = phone;

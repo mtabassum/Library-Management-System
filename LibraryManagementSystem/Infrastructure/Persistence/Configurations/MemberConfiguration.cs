@@ -15,7 +15,7 @@ namespace LibraryManagementSystem.Infrastructure.Persistence.Configurations;
 
 
             builder.Property(m => m.Name).HasMaxLength(100).IsRequired();
-            builder.Property(m => m.Phone).HasMaxLength(20).IsRequired();
+            builder.Property(m => m.Phone).HasMaxLength(PhoneNumber.Length).IsRequired();
             builder.Property(m => m.Address).HasMaxLength(250).IsRequired();
     }
     }

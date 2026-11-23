@@ -101,7 +101,7 @@ namespace LibraryManagementSystem.Infrastructure.Persistence;
             {
                 var place = places[i % places.Length];
                 var name = $"{first[i]} {last[i]}";
-                var phone = $"({place.AreaCode}) 555-{100 + i:0000}";
+                var phone = $"{place.AreaCode}555{100 + i:0000}";
                 var address = $"{100 + i * 7} {streets[i % streets.Length]}, {place.City}, MI {place.Zip}";
                 var code = $"M-{i + 1:D4}";
                 members.Add(new Member(code, name, phone, address));
