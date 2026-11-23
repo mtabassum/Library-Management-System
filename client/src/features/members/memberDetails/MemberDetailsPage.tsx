@@ -11,6 +11,7 @@ import type {
   MemberStatus,
 } from "./types";
 import { SearchIcon } from "../../../components/icons";
+import { formatPhone } from "../../../utils/phone";
 import styles from "./MemberDetailsPage.module.css";
 
 type LoadState = "idle" | "loading" | "done" | "error";
@@ -457,7 +458,7 @@ function MatchList({
               <span className={styles.matchSub}>
                 <span className={styles.mono}>{member.memberCode}</span>
                 {" \u00b7 "}
-                {member.phone}
+                {formatPhone(member.phone)}
                 {" \u00b7 "}
                 {STATUS_LABELS[member.status]}
               </span>
@@ -499,7 +500,7 @@ function ProfileCard({ member }: { member: MemberProfile }) {
         </span>
       </div>
       <div className={styles.facts}>
-        <Fact label="Phone" value={member.phone} mono />
+        <Fact label="Phone" value={formatPhone(member.phone)} mono />
         <Fact label="Address" value={member.address} />
       </div>
     </section>

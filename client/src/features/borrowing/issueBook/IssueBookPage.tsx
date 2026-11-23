@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { findMembers, issueBook } from "./issueBookApi";
 import type { MemberItem, MemberSearchType, IssueBookResult } from "./types";
+import { formatPhone } from "../../../utils/phone";
 import styles from "./IssueBookPage.module.css";
 
 const SEARCH_ROUTE = "/search";
@@ -270,7 +271,7 @@ export default function IssueBookPage() {
                     >
                       <span className={styles.matchName}>{m.name}</span>
                       <span className={styles.matchMeta}>
-                        {m.memberCode} &middot; {m.phone}
+                        {m.memberCode} &middot; {formatPhone(m.phone)}
                       </span>
                     </button>
                   ))}
@@ -377,7 +378,7 @@ function MemberCard({
         <div className={styles.mMain}>
           <div className={styles.mName}>{member.name}</div>
           <div className={styles.mSub}>
-            {member.memberCode} &middot; {member.phone}
+            {member.memberCode} &middot; {formatPhone(member.phone)}
           </div>
           {member.address && (
             <div className={styles.mAddr}>{member.address}</div>
