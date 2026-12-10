@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { findMembers, getMemberDetails } from "./memberDetailsApi";
 import type {
   CurrentBorrowing,
@@ -9,13 +9,19 @@ import type {
   MemberSearchField,
   MemberSearchItem,
   MemberStatus,
+  RegisterMemberResult,
 } from "./types";
 import { SearchIcon } from "../../../components/icons";
 import { formatPhone } from "../../../utils/phone";
+import AddMemberForm from "./AddMemberForm";
 import styles from "./MemberDetailsPage.module.css";
 
 type LoadState = "idle" | "loading" | "done" | "error";
 type Tab = "current" | "history";
+
+// Router state the Add a member form leaves behind when it opens the new
+// member's profile. A refresh or a pasted link has no state, so it's optional.
+type AddedState = { added?: { memberCode: string; name: string } };
 
 const FIELDS: { value: MemberSearchField; label: string }[] = [
   { value: "Code", label: "Member ID" },
@@ -47,6 +53,8 @@ export default function MemberDetailsPage() {
   // alone. An id means "load that member".
   const { memberId } = useParams<{ memberId?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const added = (location.state as AddedState | null)?.added;
 
   // --- lookup state ---
   const [field, setField] = useState<MemberSearchField>("Code");
@@ -229,6 +237,18 @@ export default function MemberDetailsPage() {
     navigate(`/members/${member.id}`);
   }
 
+  // Opens the new member straight away, and leaves a note in router state so
+  // the profile can say "added".
+  function memberAdded(result: RegisterMemberResult, name: string): void {
+    navigate(`/members/${result.id}`, {
+      state: { added: { memberCode: result.memberCode, name } },
+    });
+  }
+
+  function viewMember(id: number): void {
+    navigate(`/members/${id}`);
+  }
+
   // Flow 4: hand the Return screen the copy code and who we came from, so it can
   // run its own lookup and offer a way back here afterwards.
   function returnCopy(borrowing: CurrentBorrowing): void {
@@ -244,62 +264,95 @@ export default function MemberDetailsPage() {
 
   const showMatches = matches.length > 0;
 
+  // No member in the URL: show the two cards side by side.
+  // A member in the URL: show the search bar on its own, as before.
+  const onHome = memberId === undefined;
+
+  const lookupSeg = (
+    <div className={styles.lookupSeg}>
+      {FIELDS.map((f) => (
+        <button
+          key={f.value}
+          type="button"
+          className={
+            field === f.value
+              ? `${styles.lookupSegBtn} ${styles.lookupSegOn}`
+              : styles.lookupSegBtn
+          }
+          onClick={() => {
+            changeField(f.value);
+          }}
+        >
+          {f.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const lookupSearch = (
+    <>
+      <label className={styles.lookupInput}>
+        <SearchIcon />
+        <input
+          className={styles.lookupField}
+          type="text"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={
+            field === "Name"
+              ? `Enter at least ${MIN_NAME_LENGTH} letters of a name\u2026`
+              : field === "Phone"
+                ? "Enter a phone number\u2026"
+                : "Enter a member ID\u2026"
+          }
+          aria-label="Search text"
+        />
+      </label>
+
+      <button
+        className={styles.lookupBtn}
+        type="button"
+        onClick={() => void runSearch()}
+        disabled={searchState === "loading"}
+      >
+        {searchState === "loading" ? "Searching\u2026" : "Search Member"}
+      </button>
+    </>
+  );
+
   return (
     <div className={styles.page}>
-      <h1 className={styles.pageTitle}>Member Details</h1>
+      <h1 className={styles.pageTitle}>Members</h1>
       <p className={styles.intro}>
-        View member information, currently borrowed books, and borrowing
-        history.
+        Find a member to see their books and history, or add a new member to the
+        library.
       </p>
 
-      <div className={styles.lookup}>
-        <div className={styles.lookupSeg}>
-          {FIELDS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              className={
-                field === f.value
-                  ? `${styles.lookupSegBtn} ${styles.lookupSegOn}`
-                  : styles.lookupSegBtn
-              }
-              onClick={() => {
-                changeField(f.value);
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
+      {onHome ? (
+        <div className={styles.cards}>
+          <section className={styles.card}>
+            <h2 className={styles.cardTitle}>Find a member</h2>
+            <p className={styles.cardSub}>
+              Search by member ID, phone or name.
+            </p>
+            <div className={styles.cardSegRow}>{lookupSeg}</div>
+            <div className={styles.cardSearchRow}>{lookupSearch}</div>
+          </section>
+
+          <section className={styles.card}>
+            <h2 className={`${styles.cardTitle} ${styles.cardTitleSpaced}`}>
+              Add a member
+            </h2>
+            <AddMemberForm onAdded={memberAdded} onView={viewMember} />
+          </section>
         </div>
-
-        <label className={styles.lookupInput}>
-          <SearchIcon />
-          <input
-            className={styles.lookupField}
-            type="text"
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={
-              field === "Name"
-                ? `Enter at least ${MIN_NAME_LENGTH} letters of a name\u2026`
-                : field === "Phone"
-                  ? "Enter a phone number\u2026"
-                  : "Enter a member ID\u2026"
-            }
-            aria-label="Search text"
-          />
-        </label>
-
-        <button
-          className={styles.lookupBtn}
-          type="button"
-          onClick={() => void runSearch()}
-          disabled={searchState === "loading"}
-        >
-          {searchState === "loading" ? "Searching\u2026" : "Search Member"}
-        </button>
-      </div>
+      ) : (
+        <div className={styles.lookup}>
+          {lookupSeg}
+          {lookupSearch}
+        </div>
+      )}
 
       {searchHint && (
         <div className={`${styles.notice} ${styles.noticeHint}`}>
@@ -331,15 +384,6 @@ export default function MemberDetailsPage() {
         />
       )}
 
-      {!showMatches &&
-        !searchHint &&
-        searchState === "idle" &&
-        detailsState === "idle" && (
-          <div className={styles.empty}>
-            Search for a member to see their profile, current books and history.
-          </div>
-        )}
-
       {!showMatches && detailsState === "loading" && (
         <div className={styles.notice}>Loading member…</div>
       )}
@@ -352,6 +396,13 @@ export default function MemberDetailsPage() {
 
       {!showMatches && detailsState === "done" && details && (
         <>
+          {added && (
+            <div className={`${styles.notice} ${styles.noticeSuccess}`}>
+              {added.name} was added as {added.memberCode}. They can borrow
+              books now.
+            </div>
+          )}
+
           <ProfileCard member={details.member} />
 
           <div className={styles.tiles}>

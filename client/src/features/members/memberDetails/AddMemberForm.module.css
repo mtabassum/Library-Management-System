@@ -1,0 +1,141 @@
+/* The "Add a member" form. The card around it (border, title) comes from
+   MemberDetailsPage.module.css, the same card the "Find a member" side uses. */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.label {
+  font-size: 12.5px;
+  color: var(--muted, #8a837c);
+}
+
+.input {
+  font: inherit;
+  font-size: 14.5px;
+  padding: 9px 12px;
+  border: 1px solid var(--line, #e7e0da);
+  border-radius: 9px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #23262b);
+  outline: none;
+}
+.input:focus {
+  border-color: var(--accent, #c07257);
+}
+.inputBad {
+  border-color: #c9655b;
+}
+.fieldError {
+  font-size: 12.5px;
+  color: #a23d33;
+}
+
+.formError {
+  border: 1px solid #e4c6be;
+  background: #f7e6e2;
+  color: #9c3a2c;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 7px;
+  border: 1px solid var(--accent-strong, #a85c44);
+  background: var(--accent, #c07257);
+  color: var(--on-accent, #ffffff);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--accent-strong, #a85c44);
+}
+
+.btnGhost {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 10px 18px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong, #d9d3cc);
+  background: var(--surface, #ffffff);
+  color: var(--ink-soft, #5d5954);
+  cursor: pointer;
+}
+.btnGhost:hover {
+  border-color: var(--accent, #c07257);
+  color: var(--accent-strong, #a85c44);
+}
+
+.btn:disabled,
+.btnGhost:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Shared-phone warning: a nudge, not an error -- same colours as .noticeHint. */
+.warn {
+  border: 1px solid #e0d3c4;
+  background: #faf3e8;
+  color: #6d5537;
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+.warn strong {
+  color: #5a4429;
+}
+
+.warnList {
+  margin: 8px 0 10px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.warnItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface, #ffffff);
+  border: 1px solid #eadfce;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.warnCode {
+  font-family: var(--font-serif, "Palatino Linotype", Palatino, Georgia, serif);
+  font-size: 12.5px;
+  color: var(--accent-strong, #a85c44);
+}
+
+.warnView {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--accent-strong, #a85c44);
+  text-decoration: underline;
+  cursor: pointer;
+}

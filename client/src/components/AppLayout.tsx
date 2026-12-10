@@ -51,7 +51,7 @@ export default function AppLayout() {
             <ReturnIcon /> Return book
           </NavLink>
           <NavLink to="/members" className={navClass}>
-            <MembersIcon /> Member Details
+            <MembersIcon /> Members
           </NavLink>
           <NavLink to="/books" className={navClass}>
             <BooksIcon /> Book Details

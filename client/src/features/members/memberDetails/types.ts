@@ -77,3 +77,15 @@ export interface MemberDetailsResult {
   currentlyBorrowed: CurrentBorrowing[];
   history: HistoryEntry[];
 }
+
+export interface RegisterMemberRequest {
+  name: string;
+  phone: string;
+  address: string;
+}
+
+// Mirrors RegisterMemberResult on the backend.
+export interface RegisterMemberResult {
+  id: number;
+  memberCode: string;
+}

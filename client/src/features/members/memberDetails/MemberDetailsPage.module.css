@@ -557,3 +557,60 @@
     overflow-x: auto;
   }
 }
+
+/* ---------- /members home --------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px;
+  margin: 22px 0 26px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, #e7e0da);
+  border-radius: 10px;
+  padding: 18px 20px 20px;
+}
+
+.cardTitle {
+  font-family: var(--font-serif, "Palatino Linotype", Palatino, Georgia, serif);
+  font-size: 19px;
+  font-weight: 500;
+  margin: 0 0 2px;
+}
+
+.cardSub {
+  font-size: 13px;
+  color: var(--muted, #8a837c);
+  margin: 0 0 14px;
+}
+
+.cardSegRow {
+  margin-bottom: 10px;
+}
+
+.cardSearchRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cardTitleSpaced {
+  margin-bottom: 14px;
+}
+
+.noticeSuccess {
+  border-color: #cfe0d1;
+  background: #f2f7f2;
+  color: #3f6347;
+  margin-bottom: 16px;
+}

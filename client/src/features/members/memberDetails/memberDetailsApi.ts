@@ -1,8 +1,10 @@
-import { apiGet } from "../../../api/client";
+import { apiGet, apiPost } from "../../../api/client";
 import type {
   FindMembersResult,
   MemberDetailsResult,
   MemberSearchField,
+  RegisterMemberRequest,
+  RegisterMemberResult,
 } from "./types";
 
 // GET /members/find?searchType=Code|Phone|Name&term=...&page=0
@@ -31,4 +33,13 @@ export function getMemberDetails(
   memberId: number,
 ): Promise<MemberDetailsResult> {
   return apiGet<MemberDetailsResult>(`/members/${memberId}`);
+}
+
+// POST /members
+// Creates the member and returns the new id and member code (M-0031). The API
+// answers 201 Created; a 400 carries per-field messages in ApiError.
+export function registerMember(
+  request: RegisterMemberRequest,
+): Promise<RegisterMemberResult> {
+  return apiPost<RegisterMemberResult>("/members", request);
 }
