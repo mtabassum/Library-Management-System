@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Extensions;
 using LibraryManagementSystem.Features.Members.FindMembers;
 using LibraryManagementSystem.Features.Members.GetMemberDetails;
+using LibraryManagementSystem.Features.Members.RegisterMember;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -35,5 +36,19 @@ public sealed class MembersController : ControllerBase
         var result = await _mediator.Send(new GetMemberDetailsQuery(memberId), cancellationToken);
 
         return result.ToActionResult();
+    }
+
+    // POST /members
+    [HttpPost]
+    public async Task<IActionResult> Register(
+        RegisterMemberCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(command, cancellationToken);
+
+        if (!result.IsSuccess)
+            return result.ToActionResult();
+
+        // 201 Created, with a Location header pointing at GET /members/{id}.
+        return CreatedAtAction(nameof(Details), new { memberId = result.Value!.Id }, result.Value);
     }
 }

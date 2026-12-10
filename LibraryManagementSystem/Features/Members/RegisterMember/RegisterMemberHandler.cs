@@ -2,7 +2,7 @@
 using LibraryManagementSystem.Domain;
 using MediatR;
 
-namespace LibraryManagementSystem.Features.Members;
+namespace LibraryManagementSystem.Features.Members.RegisterMember;
 
 public sealed class RegisterMemberHandler
     : IRequestHandler<RegisterMemberCommand, Result<RegisterMemberResult>>
@@ -26,7 +26,8 @@ public sealed class RegisterMemberHandler
     {
         var code = await _codeGenerator.NextAsync(cancellationToken);
 
-        var member = new Member(code, command.Name, command.Phone, command.Address);
+        var member = new Member(code, command.Name.Trim(), command.Phone, command.Address.Trim());
+
         _members.Add(member);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken); 

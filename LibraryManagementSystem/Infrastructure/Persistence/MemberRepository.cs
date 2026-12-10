@@ -4,8 +4,7 @@ using LibraryManagementSystem.Features.Members.FindMembers;
 using LibraryManagementSystem.Features.Members.GetMemberDetails;
 using Microsoft.EntityFrameworkCore;
 
-namespace LibraryManagementSystem.Infrastructure.Persistence
-{
+namespace LibraryManagementSystem.Infrastructure.Persistence;
     public sealed class MemberRepository : IMemberRepository
     {
         private readonly LibraryDbContext _db;
@@ -62,4 +61,3 @@ namespace LibraryManagementSystem.Infrastructure.Persistence
             m.Id, m.MemberCode, m.Name, m.Phone, m.Address, m.Status))
         .FirstOrDefaultAsync(cancellationToken);
     }
-}

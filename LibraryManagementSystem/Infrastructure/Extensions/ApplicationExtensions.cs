@@ -1,6 +1,7 @@
 using LibraryManagementSystem.Abstractions.Validation;
 using LibraryManagementSystem.Features.Borrowing.IssueBook;
 using LibraryManagementSystem.Features.Members.FindMembers;
+using LibraryManagementSystem.Features.Members.RegisterMember;
 using LibraryManagementSystem.Infrastructure.Behaviors;
 
 namespace LibraryManagementSystem.Extensions
@@ -11,8 +12,7 @@ namespace LibraryManagementSystem.Extensions
     /// </summary>
     public static class ApplicationExtensions
     {
-        public static IServiceCollection AddApplication(
-            this IServiceCollection services)
+        public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddMediatR(cfg =>
             {
@@ -23,6 +23,7 @@ namespace LibraryManagementSystem.Extensions
             });
             services.AddScoped<IValidator<IssueBookCommand>, IssueBookCommandValidator>();
             services.AddScoped<IValidator<FindMembersQuery>, FindMembersQueryValidator>();
+            services.AddScoped<IValidator<RegisterMemberCommand>, RegisterMemberCommandValidator>();
 
             return services;
         }
