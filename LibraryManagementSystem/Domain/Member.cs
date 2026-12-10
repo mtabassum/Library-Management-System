@@ -1,5 +1,4 @@
-﻿namespace LibraryManagementSystem.Domain
-{
+﻿namespace LibraryManagementSystem.Domain;
     public class Member
     {
         public int Id { get; private set; }
@@ -24,7 +23,7 @@
 
             MemberCode = memberCode;
             Name = name;
-            Phone = phone;
+            Phone = digits;
             Address = address;
             Status = MemberStatus.Active;
         }
@@ -32,4 +31,3 @@
 
         public void Reactivate() => Status = MemberStatus.Active;
     }
-}
