@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { findMembers, issueBook } from "./issueBookApi";
 import type { MemberItem, MemberSearchType, IssueBookResult } from "./types";
 import { formatPhone } from "../../../utils/phone";
@@ -140,6 +140,7 @@ export default function IssueBookPage() {
     setIssueError("");
   }
 
+  if (!copy) return <Navigate to={SEARCH_ROUTE} replace />;
   return (
     <>
       <h1 className={styles.title}>Issue a book</h1>
@@ -147,181 +148,159 @@ export default function IssueBookPage() {
         Confirm the copy, find the member, set the due date, and issue.
       </p>
 
-      {!copy ? (
-        <div className={styles.empty}>
-          <div className={styles.emptyIco}>
-            <BookIcon />
+      {/* Selected copy — read-only; chosen on the Search screen */}
+      <section className={styles.step}>
+        <div className={styles.stepLabel}>Selected copy</div>
+        <div className={styles.panel}>
+          <div className={styles.copyCard}>
+            <div className={styles.copyIco}>
+              <BookIcon />
+            </div>
+            <div className={styles.copyMain}>
+              <div className={styles.copyHead}>
+                <span className={styles.copyTitleText}>
+                  {copy.title ?? copy.code}
+                </span>
+                {copy.status && (
+                  <span className={`${styles.badge} ${styles.badgeOk}`}>
+                    <span className={styles.dot} />
+                    {copy.status}
+                  </span>
+                )}
+              </div>
+              {copy.author && (
+                <div className={styles.copySub}>{copy.author}</div>
+              )}
+              <div className={styles.copyFacts}>
+                <div>
+                  <span className={styles.factK}>Copy</span>
+                  <span className={styles.factV}>{copy.code}</span>
+                </div>
+                {copy.isbn && (
+                  <div>
+                    <span className={styles.factK}>ISBN</span>
+                    <span className={styles.factV}>{copy.isbn}</span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          <h2 className={styles.emptyTitle}>No copy selected</h2>
-          <p className={styles.emptyText}>
-            Issuing starts from the Search screen. Find a book, then choose
-            &ldquo;Issue&rdquo; on an available copy to bring it here.
-          </p>
-          <Link to={SEARCH_ROUTE} className={styles.emptyBtn}>
-            Go to Search books
-          </Link>
         </div>
-      ) : (
-        <>
-          {/* Selected copy — read-only; chosen on the Search screen */}
-          <section className={styles.step}>
-            <div className={styles.stepLabel}>Selected copy</div>
-            <div className={styles.panel}>
-              <div className={styles.copyCard}>
-                <div className={styles.copyIco}>
-                  <BookIcon />
-                </div>
-                <div className={styles.copyMain}>
-                  <div className={styles.copyHead}>
-                    <span className={styles.copyTitleText}>
-                      {copy.title ?? copy.code}
-                    </span>
-                    {copy.status && (
-                      <span className={`${styles.badge} ${styles.badgeOk}`}>
-                        <span className={styles.dot} />
-                        {copy.status}
-                      </span>
-                    )}
-                  </div>
-                  {copy.author && (
-                    <div className={styles.copySub}>{copy.author}</div>
-                  )}
-                  <div className={styles.copyFacts}>
-                    <div>
-                      <span className={styles.factK}>Copy</span>
-                      <span className={styles.factV}>{copy.code}</span>
-                    </div>
-                    {copy.isbn && (
-                      <div>
-                        <span className={styles.factK}>ISBN</span>
-                        <span className={styles.factV}>{copy.isbn}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+      </section>
 
-          {/* Member */}
-          <section className={styles.step}>
-            <div className={styles.stepLabel}>Member</div>
-            <div className={styles.panel}>
-              <div className={styles.row}>
-                <div className={styles.segmented}>
-                  {SEARCH_FIELDS.map((f) => (
-                    <button
-                      key={f.value}
-                      type="button"
-                      className={
-                        searchType === f.value
-                          ? `${styles.segBtn} ${styles.segOn}`
-                          : styles.segBtn
-                      }
-                      onClick={() => changeSearchType(f.value)}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-                <label className={styles.field}>
-                  <input
-                    type="text"
-                    value={term}
-                    onChange={(e) => setTerm(e.target.value)}
-                    onKeyDown={onTermKeyDown}
-                    placeholder={
-                      searchType === "Code"
-                        ? "Enter member code (e.g. M-0031)"
-                        : "Enter phone number"
-                    }
-                    aria-label="Member lookup"
-                  />
-                </label>
+      {/* Member */}
+      <section className={styles.step}>
+        <div className={styles.stepLabel}>Member</div>
+        <div className={styles.panel}>
+          <div className={styles.row}>
+            <div className={styles.segmented}>
+              {SEARCH_FIELDS.map((f) => (
                 <button
-                  className={styles.btn}
+                  key={f.value}
                   type="button"
-                  onClick={search}
-                  disabled={memberState === "searching"}
+                  className={
+                    searchType === f.value
+                      ? `${styles.segBtn} ${styles.segOn}`
+                      : styles.segBtn
+                  }
+                  onClick={() => changeSearchType(f.value)}
                 >
-                  {memberState === "searching"
-                    ? "Finding\u2026"
-                    : "Find member"}
+                  {f.label}
                 </button>
-              </div>
-
-              {selected && (
-                <MemberCard
-                  member={selected}
-                  onClear={() => setSelected(null)}
-                  showClear={matches.length > 1}
-                />
-              )}
-
-              {!selected && matches.length > 1 && (
-                <div className={styles.matchList}>
-                  <div className={styles.matchHint}>
-                    {matches.length} members matched — pick one:
-                  </div>
-                  {matches.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={styles.matchRow}
-                      onClick={() => setSelected(m)}
-                    >
-                      <span className={styles.matchName}>{m.name}</span>
-                      <span className={styles.matchMeta}>
-                        {m.memberCode} &middot; {formatPhone(m.phone)}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {memberError && (
-                <div className={styles.inlineNote}>{memberError}</div>
-              )}
+              ))}
             </div>
-          </section>
-
-          {/* Due date */}
-          <section className={styles.step}>
-            <div className={styles.stepLabel}>Due date</div>
-            <div className={styles.panel}>
-              <label className={styles.field} style={{ maxWidth: 220 }}>
-                <input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  aria-label="Due date"
-                />
-              </label>
-              <div className={styles.helper}>
-                Defaults to 14 days from today
-              </div>
-            </div>
-          </section>
-
-          {issueError && <div className={styles.issueError}>{issueError}</div>}
-
-          <div className={styles.confirmBar}>
+            <label className={styles.field}>
+              <input
+                type="text"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                onKeyDown={onTermKeyDown}
+                placeholder={
+                  searchType === "Code"
+                    ? "Enter member code (e.g. M-0031)"
+                    : "Enter phone number"
+                }
+                aria-label="Member lookup"
+              />
+            </label>
             <button
               className={styles.btn}
               type="button"
-              onClick={confirmIssue}
-              disabled={!canIssue || issuing}
+              onClick={search}
+              disabled={memberState === "searching"}
             >
-              {issuing ? "Issuing\u2026" : "Confirm issue"}
+              {memberState === "searching" ? "Finding\u2026" : "Find member"}
             </button>
-            <span className={styles.confirmHint}>
-              {canIssue
-                ? `Ready to issue ${copy.code} to ${selected!.name}.`
-                : "Find an active member to continue."}
-            </span>
           </div>
-        </>
-      )}
+
+          {selected && (
+            <MemberCard
+              member={selected}
+              onClear={() => setSelected(null)}
+              showClear={matches.length > 1}
+            />
+          )}
+
+          {!selected && matches.length > 1 && (
+            <div className={styles.matchList}>
+              <div className={styles.matchHint}>
+                {matches.length} members matched — pick one:
+              </div>
+              {matches.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={styles.matchRow}
+                  onClick={() => setSelected(m)}
+                >
+                  <span className={styles.matchName}>{m.name}</span>
+                  <span className={styles.matchMeta}>
+                    {m.memberCode} &middot; {formatPhone(m.phone)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {memberError && (
+            <div className={styles.inlineNote}>{memberError}</div>
+          )}
+        </div>
+      </section>
+
+      {/* Due date */}
+      <section className={styles.step}>
+        <div className={styles.stepLabel}>Due date</div>
+        <div className={styles.panel}>
+          <label className={styles.field} style={{ maxWidth: 220 }}>
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              aria-label="Due date"
+            />
+          </label>
+          <div className={styles.helper}>Defaults to 14 days from today</div>
+        </div>
+      </section>
+
+      {issueError && <div className={styles.issueError}>{issueError}</div>}
+
+      <div className={styles.confirmBar}>
+        <button
+          className={styles.btn}
+          type="button"
+          onClick={confirmIssue}
+          disabled={!canIssue || issuing}
+        >
+          {issuing ? "Issuing\u2026" : "Confirm issue"}
+        </button>
+        <span className={styles.confirmHint}>
+          {canIssue
+            ? `Ready to issue ${copy.code} to ${selected!.name}.`
+            : "Find an active member to continue."}
+        </span>
+      </div>
 
       {issued && (
         <SummaryModal
