@@ -8,13 +8,15 @@ public sealed class GetBookDetailsHandler
 {
     private readonly IBookRepository _books;
     private readonly IBookCopyRepository _copies;
-
+    private readonly LibraryClock _clock;
     public GetBookDetailsHandler(
         IBookRepository books,
-        IBookCopyRepository copies)
+        IBookCopyRepository copies,
+        LibraryClock clock)
     {
         _books = books;
         _copies = copies;
+        _clock = clock;
     }
 
     public async Task<Result<GetBookDetailsResult>> Handle(
@@ -35,15 +37,15 @@ public sealed class GetBookDetailsHandler
         // null when no copy has one.
         var earliestDue = copies.Min(copy => copy.DueDate);
 
-        // Due dates are written with DateTime.UtcNow, so compare against the
-        // same clock. Whole days only -- a copy due today is not yet overdue.
+        // A due date is already a calendar day, so it is compared with today at
+        // the library. Whole days only -- a copy due today is not yet overdue.
         // Same rule as GetMemberDetailsHandler.
-        var today = DateTime.UtcNow.Date;
+        var today = _clock.Today;
 
         NextAvailability? next =
             available > 0 ? NextAvailability.Now
             : earliestDue is null ? null
-            : earliestDue.Value.Date < today ? NextAvailability.Overdue
+            : DateOnly.FromDateTime(earliestDue.Value) < today ? NextAvailability.Overdue
             : NextAvailability.DueBack;
 
         var summary = new GetBookDetailsResult.Availability(

@@ -10,14 +10,18 @@ namespace LibraryManagementSystem.Features.Borrowing.ReturnBook
         private readonly IBorrowRecordRepository _borrowRecords;
         private readonly IUnitOfWork _unitOfWork;
 
+        private readonly LibraryClock _clock;
+
         public ReturnBookHandler(
             IBookCopyRepository copies,
             IBorrowRecordRepository borrowRecords,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            LibraryClock clock)
         {
             _copies = copies;
             _borrowRecords = borrowRecords;
             _unitOfWork = unitOfWork;
+            _clock = clock;
         }
 
         public async Task<Result<ReturnBookResult>> Handle(
@@ -32,7 +36,7 @@ namespace LibraryManagementSystem.Features.Borrowing.ReturnBook
             if (record is null)
                 return Result.Failure<ReturnBookResult>(BorrowingErrors.NoActiveLoanForCopy(copy.CopyCode));
 
-            record.Return(DateTime.UtcNow);
+            record.Return(_clock.UtcNow);
             copy.MarkAsAvailable();
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

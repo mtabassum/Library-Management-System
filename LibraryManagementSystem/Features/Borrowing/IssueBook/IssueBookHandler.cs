@@ -16,16 +16,20 @@ public sealed class IssueBookHandler
     private readonly IBorrowRecordRepository _borrowRecords;
     private readonly IUnitOfWork _unitOfWork;
 
+    private readonly LibraryClock _clock;
+
     public IssueBookHandler(
         IBookCopyRepository bookCopies,
         IMemberRepository members,
         IBorrowRecordRepository borrowRecords,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        LibraryClock clock)
     {
         _bookCopies = bookCopies;
         _members = members;
         _borrowRecords = borrowRecords;
         _unitOfWork = unitOfWork;
+        _clock = clock;
     }
 
     public async Task<Result<IssueBookResult>> Handle(
@@ -49,7 +53,7 @@ public sealed class IssueBookHandler
         if (!copy.IsAvailable)
             return Result.Failure<IssueBookResult>(BorrowingErrors.CopyUnavailable(copy.CopyCode));
 
-        var issueDate = DateTime.UtcNow;
+        var issueDate = _clock.UtcNow;
         var dueDate = command.DueDate ?? issueDate.AddDays(DefaultLoanDays);
 
         if (dueDate <= issueDate)

@@ -12,13 +12,15 @@ public sealed class GetMemberDetailsHandler
 {
     private readonly IMemberRepository _members;
     private readonly IBorrowRecordRepository _borrowRecords;
-
+    private readonly LibraryClock _clock;
     public GetMemberDetailsHandler(
         IMemberRepository members,
-        IBorrowRecordRepository borrowRecords)
+        IBorrowRecordRepository borrowRecords,
+        LibraryClock clock)
     {
         _members = members;
         _borrowRecords = borrowRecords;
+        _clock = clock;
     }
 
     public async Task<Result<GetMemberDetailsResult>> Handle(
@@ -32,9 +34,9 @@ public sealed class GetMemberDetailsHandler
         var borrowings = await _borrowRecords.GetBorrowingsForMemberAsync(
             query.MemberId, cancellationToken);
 
-        // Issue dates are written with DateTime.UtcNow, so compare against the
-        // same clock. Whole days only -- a book due today is not yet overdue.
-        var today = DateTime.UtcNow.Date;
+        // Today at the library. Whole days only -- a book due today is not yet
+        // overdue.
+        var today = _clock.Today;
 
         // An open borrowing is one with no return date. Equivalent to
         // Status == Borrowed, since BorrowRecord.Return sets both, but this way
@@ -50,8 +52,9 @@ public sealed class GetMemberDetailsHandler
                 borrowing.Author,
                 borrowing.IssueDate,
                 borrowing.DueDate,
-                IsOverdue: borrowing.DueDate.Date < today,
-                DaysOverdue: Math.Max(0, (today - borrowing.DueDate.Date).Days)))
+                IsOverdue: DateOnly.FromDateTime(borrowing.DueDate) < today,
+                DaysOverdue: Math.Max(0,
+                    today.DayNumber - DateOnly.FromDateTime(borrowing.DueDate).DayNumber)))
             .ToList();
 
         var history = borrowings
@@ -65,7 +68,8 @@ public sealed class GetMemberDetailsHandler
                 borrowing.IssueDate,
                 borrowing.DueDate,
                 borrowing.ReturnDate,
-                WasReturnedLate: borrowing.ReturnDate!.Value.Date > borrowing.DueDate.Date))
+                WasReturnedLate: _clock.ToLibraryDate(borrowing.ReturnDate!.Value)
+                    > DateOnly.FromDateTime(borrowing.DueDate)))
             .ToList();
 
         var summary = new GetMemberDetailsResult.Summary(
