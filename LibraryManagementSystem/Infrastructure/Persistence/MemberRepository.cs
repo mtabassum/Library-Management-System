@@ -40,14 +40,21 @@ namespace LibraryManagementSystem.Infrastructure.Persistence;
         MemberSearchType.Id => int.TryParse(term, out var id)
             ? members.Where(m => m.Id == id)
             : members.Where(m => false),
-        MemberSearchType.Code => members.Where(m => m.MemberCode.Contains(term)),
-        MemberSearchType.Phone => PhoneNumber.DigitsOnly(term) is { Length: > 0 } digits
+        MemberSearchType.Code => CompactCode(term) is { Length: > 0 } code
+        ? members.Where(m => m.MemberCode.Replace("-", "").Contains(code))
+        : members.Where(m => false),
+            MemberSearchType.Phone => PhoneNumber.DigitsOnly(term) is { Length: > 0 } digits
         ? members.Where(m => m.Phone.Contains(digits))
         : members.Where(m => false),
         MemberSearchType.Name => members.Where(m => m.Name.Contains(term)),
         _ => throw new ArgumentOutOfRangeException(nameof(searchType))
         };
 
+        // "M-00XX", "M00XX", "m 00XX" -> "M00XX". The stored code is compacted the
+        // same way in the query (EF translates Replace to SQL REPLACE), so the
+        // code can be typed with or without the hyphen.
+        private static string CompactCode(string term) =>
+        term.Replace("-", "").Replace(" ", "");
         public Task<int> CountAsync(CancellationToken cancellationToken) =>
         _db.Members.CountAsync(cancellationToken);
 
