@@ -13,5 +13,5 @@
             string Status,          
             string? BorrowerName,
             int? MemberId,
-            DateTime? DueDate);    
+            DateOnly? DueDate);    
     }

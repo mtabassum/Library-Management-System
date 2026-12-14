@@ -1,5 +1,6 @@
 using MediatR;
 using LibraryManagementSystem.Abstractions;
+using LibraryManagementSystem.Domain;
 
 namespace LibraryManagementSystem.Features.Members.GetMemberDetails;
 
@@ -52,9 +53,8 @@ public sealed class GetMemberDetailsHandler
                 borrowing.Author,
                 borrowing.IssueDate,
                 borrowing.DueDate,
-                IsOverdue: DateOnly.FromDateTime(borrowing.DueDate) < today,
-                DaysOverdue: Math.Max(0,
-                    today.DayNumber - DateOnly.FromDateTime(borrowing.DueDate).DayNumber)))
+                IsOverdue: borrowing.DueDate < today,
+                DaysOverdue: BorrowRecord.DaysOverdue(borrowing.DueDate, today)))
             .ToList();
 
         var history = borrowings
@@ -68,8 +68,7 @@ public sealed class GetMemberDetailsHandler
                 borrowing.IssueDate,
                 borrowing.DueDate,
                 borrowing.ReturnDate,
-                WasReturnedLate: _clock.ToLibraryDate(borrowing.ReturnDate!.Value)
-                    > DateOnly.FromDateTime(borrowing.DueDate)))
+                WasReturnedLate: _clock.ToLibraryDate(borrowing.ReturnDate!.Value) > borrowing.DueDate))
             .ToList();
 
         var summary = new GetMemberDetailsResult.Summary(

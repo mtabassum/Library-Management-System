@@ -11,5 +11,5 @@ public sealed record MemberBorrowingRow(
     string Title,
     string Author,
     DateTime IssueDate,
-    DateTime DueDate,
+    DateOnly DueDate,
     DateTime? ReturnDate);

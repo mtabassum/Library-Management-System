@@ -13,4 +13,4 @@ public sealed record BookCopyRow(
     BookCopyStatus Status,
     string? BorrowerName,
     int? MemberId,
-    DateTime? DueDate);
+    DateOnly? DueDate);

@@ -35,7 +35,7 @@ namespace LibraryManagementSystem.Infrastructure.Persistence;
                 copy.Status,
                 m != null ? m.Name : null,
                 m != null ? (int?)m.Id : null,
-                br != null ? (DateTime?)br.DueDate : null);
+                br != null ? (DateOnly?)br.DueDate : null);
 
         return await rows.ToListAsync(cancellationToken);
     }

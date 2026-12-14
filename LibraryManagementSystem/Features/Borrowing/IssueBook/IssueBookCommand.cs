@@ -3,5 +3,5 @@ using MediatR;
 
 namespace LibraryManagementSystem.Features.Borrowing.IssueBook;
 
-public sealed record IssueBookCommand(int BookCopyId, int MemberId, DateTime? DueDate)
+public sealed record IssueBookCommand(int BookCopyId, int MemberId, DateOnly? DueDate)
     : IRequest<Result<IssueBookResult>>;

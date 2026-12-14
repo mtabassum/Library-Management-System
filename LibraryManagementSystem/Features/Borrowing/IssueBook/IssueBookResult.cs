@@ -5,4 +5,4 @@
         int MemberId,
         string MemberCode,
         DateTime IssueDate,
-        DateTime DueDate);
+        DateOnly DueDate);

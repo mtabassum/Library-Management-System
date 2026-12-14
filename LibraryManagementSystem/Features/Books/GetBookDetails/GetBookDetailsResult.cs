@@ -24,7 +24,7 @@ public sealed record GetBookDetailsResult(
         int AvailableCopies,
         int BorrowedCopies,
         NextAvailability? NextAvailable,
-        DateTime? EarliestDueDate);
+        DateOnly? EarliestDueDate);
 
     // Status is sent as text ("Available" / "Borrowed"), the same as
     // SearchBooksResult.Item, so the client doesn't depend on enum numbers.
@@ -34,5 +34,5 @@ public sealed record GetBookDetailsResult(
         string Status,
         string? BorrowerName,
         int? MemberId,
-        DateTime? DueDate);
+        DateOnly? DueDate);
 }

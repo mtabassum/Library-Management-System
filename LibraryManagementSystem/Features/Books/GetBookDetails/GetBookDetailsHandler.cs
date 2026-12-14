@@ -45,7 +45,7 @@ public sealed class GetBookDetailsHandler
         NextAvailability? next =
             available > 0 ? NextAvailability.Now
             : earliestDue is null ? null
-            : DateOnly.FromDateTime(earliestDue.Value) < today ? NextAvailability.Overdue
+            : earliestDue.Value < today ? NextAvailability.Overdue
             : NextAvailability.DueBack;
 
         var summary = new GetBookDetailsResult.Availability(

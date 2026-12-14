@@ -37,7 +37,7 @@ public sealed record GetMemberDetailsResult(
         string Title,
         string Author,
         DateTime IssueDate,
-        DateTime DueDate,
+        DateOnly DueDate,
         bool IsOverdue,
         int DaysOverdue);
 
@@ -47,7 +47,7 @@ public sealed record GetMemberDetailsResult(
         string Title,
         string Author,
         DateTime IssueDate,
-        DateTime DueDate,
+        DateOnly DueDate,
         DateTime? ReturnDate,
         bool WasReturnedLate);
 }

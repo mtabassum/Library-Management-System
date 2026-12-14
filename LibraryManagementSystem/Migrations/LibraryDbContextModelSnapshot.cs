@@ -106,8 +106,8 @@ namespace LibraryManagementSystem.Migrations
                     b.Property<int>("BookCopyId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("DueDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("IssueDate")
                         .HasColumnType("datetime2");

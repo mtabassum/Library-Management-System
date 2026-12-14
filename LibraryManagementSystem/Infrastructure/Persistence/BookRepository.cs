@@ -47,7 +47,7 @@ namespace LibraryManagementSystem.Infrastructure.Persistence;
                     copy.Status,
                     BorrowerName = m != null ? m.Name : null,
                     MemberId = m != null ? (int?)m.Id : null,
-                    DueDate = br != null ? (DateTime?)br.DueDate : null
+                    DueDate = br != null ? (DateOnly?)br.DueDate : null
                 };
 
             var rows = await query.ToListAsync(cancellationToken);

@@ -9,8 +9,6 @@ public sealed class IssueBookHandler
 {
     private const int BorrowLimit = 5;
 
-    private const int DefaultLoanDays = 14;
-
     private readonly IBookCopyRepository _bookCopies;
     private readonly IMemberRepository _members;
     private readonly IBorrowRecordRepository _borrowRecords;
@@ -54,14 +52,15 @@ public sealed class IssueBookHandler
             return Result.Failure<IssueBookResult>(BorrowingErrors.CopyUnavailable(copy.CopyCode));
 
         var issueDate = _clock.UtcNow;
-        var dueDate = command.DueDate ?? issueDate.AddDays(DefaultLoanDays);
+        var issueDay = _clock.ToLibraryDate(issueDate);
+        var dueDate = command.DueDate ?? issueDay.AddDays(BorrowRecord.DefaultBorrowPeriodDays);
 
-        if (dueDate <= issueDate)
+        if (dueDate <= issueDay)
             return Result.Failure<IssueBookResult>(BorrowingErrors.DueDateNotAfterIssueDate());
 
         copy.MarkAsBorrowed(); 
 
-        var record = BorrowRecord.Create(copy.Id, member.Id, issueDate, dueDate);
+        var record = BorrowRecord.Create(copy.Id, member.Id, issueDate, issueDay, dueDate);
         _borrowRecords.Add(record);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

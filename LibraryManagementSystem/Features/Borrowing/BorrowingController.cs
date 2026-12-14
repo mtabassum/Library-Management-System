@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Extensions;
 using LibraryManagementSystem.Features.Borrowing.FindActiveBorrowings;
+using LibraryManagementSystem.Features.Borrowing.GetBorrowDefaults;
 using LibraryManagementSystem.Features.Borrowing.IssueBook;
 using LibraryManagementSystem.Features.Borrowing.ReturnBook;
 using MediatR;
@@ -29,6 +30,14 @@ public sealed class BorrowingController : ControllerBase
         [FromQuery] FindActiveBorrowingsQuery query, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(query, cancellationToken);
+        return Ok(result);
+    }
+
+    // GET /borrowing/defaults
+    [HttpGet("defaults")]
+    public async Task<IActionResult> Defaults(CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetBorrowDefaultsQuery(), cancellationToken);
         return Ok(result);
     }
 

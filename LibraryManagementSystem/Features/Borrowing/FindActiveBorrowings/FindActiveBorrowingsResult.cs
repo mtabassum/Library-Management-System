@@ -16,5 +16,9 @@ public sealed record FindActiveBorrowingsResult(IReadOnlyList<FindActiveBorrowin
         int MemberId,
         string MemberCode,
         DateTime IssueDate,
-        DateTime DueDate);
+        DateOnly DueDate)
+    {
+        // Filled in by the handler; the database query knows nothing about "today".
+        public int DaysOverdue { get; init; }
+    }
 }
