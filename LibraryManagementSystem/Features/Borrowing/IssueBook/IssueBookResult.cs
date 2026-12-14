@@ -3,5 +3,6 @@
         int BorrowRecordId,
         int BookCopyId,
         int MemberId,
+        string MemberCode,
         DateTime IssueDate,
         DateTime DueDate);

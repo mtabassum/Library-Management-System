@@ -67,6 +67,6 @@ public sealed class IssueBookHandler
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result.Success(new IssueBookResult(
-            record.Id, copy.Id, member.Id, record.IssueDate, record.DueDate));
+            record.Id, copy.Id, member.Id, member.MemberCode, record.IssueDate, record.DueDate));
     }
 }

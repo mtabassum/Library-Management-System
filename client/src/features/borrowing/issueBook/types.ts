@@ -21,6 +21,7 @@ export interface IssueBookRequest {
 export interface IssueBookResult {
   borrowRecordId: number;
   bookCopyId: number;
+  memberId: number;
   memberCode: string;
   issueDate: string;
   dueDate: string;
