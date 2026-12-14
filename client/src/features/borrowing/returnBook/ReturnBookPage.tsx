@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { findActiveBorrowings, returnBook } from "./returnBookApi";
+import { formatMoment } from "../../../utils/date";
 import type {
   BorrowingLookupField,
   ActiveBorrowingItem,
@@ -344,7 +345,7 @@ function DetailCard({
           <div className={styles.facts}>
             <Fact label="Borrower" value={item.borrowerName} />
             <Fact label="Member ID" value={String(item.memberCode)} mono />
-            <Fact label="Issued" value={formatDate(item.issueDate)} />
+            <Fact label="Issued" value={formatMoment(item.issueDate)} />
             <Fact label="Due" value={formatDate(item.dueDate)} />
           </div>
         </div>
@@ -402,7 +403,7 @@ function SummaryPanel({
           <Fact label="Book" value={item.title} />
           <Fact label="Copy" value={result.copyCode} mono />
           <Fact label="Returned by" value={item.borrowerName} />
-          <Fact label="Return date" value={formatDate(result.returnDate)} />
+          <Fact label="Return date" value={formatMoment(result.returnDate)} />
           <div className={styles.fact}>
             <span className={styles.factLabel}>New status</span>
             <span className={`${styles.badge} ${styles.badgeOk}`}>

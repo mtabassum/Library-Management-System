@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { findMembers, getMemberDetails } from "./memberDetailsApi";
+import { formatMoment } from "../../../utils/date";
 import type {
   CurrentBorrowing,
   HistoryEntry,
@@ -587,7 +588,7 @@ function CurrentPanel({
             <div className={styles.rowByline}>{item.author}</div>
             <div className={styles.meta}>
               <span className={styles.mono}>{item.copyCode}</span>
-              <span>Issued {formatDate(item.issueDate)}</span>
+              <span>Issued {formatMoment(item.issueDate)}</span>
               <span>Due {formatDate(item.dueDate)}</span>
               {item.isOverdue && (
                 <span className={`${styles.flag} ${styles.flagAlert}`}>
@@ -635,10 +636,10 @@ function HistoryPanel({ items }: { items: HistoryEntry[] }) {
                 <span className={styles.mono}>{item.copyCode}</span>
               </div>
             </td>
-            <td>{formatDate(item.issueDate)}</td>
+            <td>{formatMoment(item.issueDate)}</td>
             <td>{formatDate(item.dueDate)}</td>
             <td>
-              {formatDate(item.returnDate)}{" "}
+              {formatMoment(item.returnDate)}{" "}
               {item.wasReturnedLate ? (
                 <span className={`${styles.flag} ${styles.flagAlert}`}>
                   Late

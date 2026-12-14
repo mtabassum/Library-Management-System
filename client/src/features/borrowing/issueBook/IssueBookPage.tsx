@@ -4,6 +4,7 @@ import { findMembers, issueBook } from "./issueBookApi";
 import type { MemberItem, MemberSearchType, IssueBookResult } from "./types";
 import { formatPhone } from "../../../utils/phone";
 import styles from "./IssueBookPage.module.css";
+import { momentToISODate } from "../../../utils/date";
 
 const SEARCH_ROUTE = "/search";
 
@@ -459,7 +460,9 @@ function SummaryModal({
           </div>
           <div>
             <span className={styles.k}>Issued</span>
-            <span className={styles.v}>{shortDate(result.issueDate)}</span>
+            <span className={styles.v}>
+              {momentToISODate(result.issueDate)}
+            </span>
           </div>
           <div>
             <span className={styles.k}>Due</span>
