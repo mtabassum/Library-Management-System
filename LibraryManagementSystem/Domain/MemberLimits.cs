@@ -1,4 +1,4 @@
-﻿namespace LibraryManagementSystem.Features.Members;
+﻿namespace LibraryManagementSystem.Domain;
     /// <summary>
     /// Input and storage limits for member fields.
     /// Used by MemberConfiguration (column sizes) and the member validators
