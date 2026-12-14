@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { findActiveBorrowings, returnBook } from "./returnBookApi";
-import { formatMoment } from "../../../utils/date";
+import { formatDateOnly, formatMoment } from "../../../utils/date";
 import type {
   BorrowingLookupField,
   ActiveBorrowingItem,
@@ -17,23 +17,6 @@ const FIELDS: { value: BorrowingLookupField; label: string }[] = [
 ];
 
 type Status = "idle" | "loading" | "done" | "error";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-// > 0 means overdue by that many days; <= 0 means on time.
-function overdueDays(dueIso: string): number {
-  const due = new Date(dueIso);
-  const today = new Date();
-  due.setHours(0, 0, 0, 0);
-  today.setHours(0, 0, 0, 0);
-  return Math.round((today.getTime() - due.getTime()) / 86400000);
-}
 
 export default function ReturnBookPage() {
   const location = useLocation();
@@ -270,7 +253,7 @@ function MatchList({
       </div>
       <div className={styles.matchList}>
         {items.map((item) => {
-          const over = overdueDays(item.dueDate) > 0;
+          const over = item.daysOverdue > 0;
           return (
             <button
               key={item.bookCopyId}
@@ -283,7 +266,7 @@ function MatchList({
                 <span className={styles.matchSub}>
                   {item.borrowerName}
                   {" \u00b7 due "}
-                  {formatDate(item.dueDate)}
+                  {formatDateOnly(item.dueDate)}
                   {over && (
                     <span className={styles.overdueTag}> · Overdue</span>
                   )}
@@ -313,7 +296,7 @@ function DetailCard({
   onConfirm: (item: ActiveBorrowingItem) => void;
   onBack: () => void;
 }) {
-  const over = overdueDays(item.dueDate);
+  const over = item.daysOverdue;
   const isOverdue = over > 0;
 
   return (
@@ -346,7 +329,7 @@ function DetailCard({
             <Fact label="Borrower" value={item.borrowerName} />
             <Fact label="Member ID" value={String(item.memberCode)} mono />
             <Fact label="Issued" value={formatMoment(item.issueDate)} />
-            <Fact label="Due" value={formatDate(item.dueDate)} />
+            <Fact label="Due" value={formatDateOnly(item.dueDate)} />
           </div>
         </div>
 

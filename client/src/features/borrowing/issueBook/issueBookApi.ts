@@ -5,6 +5,7 @@ import type {
   MemberStatus,
   IssueBookRequest,
   IssueBookResult,
+  BorrowDefaults,
 } from "./types";
 
 const STATUS_BY_NUMBER: Record<number, MemberStatus> = {
@@ -42,4 +43,9 @@ export async function findMembers(
 
 export function issueBook(request: IssueBookRequest): Promise<IssueBookResult> {
   return apiPost<IssueBookResult>("/borrowing/issue", request);
+}
+
+// GET /borrowing/defaults
+export function getBorrowDefaults(): Promise<BorrowDefaults> {
+  return apiGet<BorrowDefaults>("/borrowing/defaults");
 }

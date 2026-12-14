@@ -19,3 +19,14 @@ export function momentToISODate(iso: string): string {
     timeZone: LIBRARY_TIME_ZONE,
   });
 }
+
+// For calendar days (due dates), which the API sends as "2026-12-28". The date
+// is built from its parts so nothing is converted between time zones.
+export function formatDateOnly(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}

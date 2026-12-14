@@ -9,7 +9,8 @@ export interface ActiveBorrowingItem {
   borrowerName: string;
   memberCode: string;
   issueDate: string; // ISO date string
-  dueDate: string; // ISO date string
+  dueDate: string; // calendar day, "2026-12-28"
+  daysOverdue: number; // 0 when not overdue
 }
 
 export interface FindActiveBorrowingsResult {

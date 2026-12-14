@@ -1,6 +1,6 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { findMembers, issueBook } from "./issueBookApi";
+import { findMembers, getBorrowDefaults, issueBook } from "./issueBookApi";
 import type { MemberItem, MemberSearchType, IssueBookResult } from "./types";
 import { formatPhone } from "../../../utils/phone";
 import styles from "./IssueBookPage.module.css";
@@ -22,12 +22,6 @@ interface SelectedCopy {
   author: string | null;
   isbn: string | null;
   status: string | null;
-}
-
-function plusDaysISO(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
 }
 
 function shortDate(iso: string): string {
@@ -66,13 +60,34 @@ export default function IssueBookPage() {
   const [selected, setSelected] = useState<MemberItem | null>(null);
   const [memberError, setMemberError] = useState("");
 
-  const [dueDate, setDueDate] = useState(plusDaysISO(14));
+  const [dueDate, setDueDate] = useState("");
+  const [borrowPeriodDays, setBorrowPeriodDays] = useState<number | null>(null);
   const [issuing, setIssuing] = useState(false);
   const [issueError, setIssueError] = useState("");
   const [issued, setIssued] = useState<IssueBookResult | null>(null);
 
   const eligible = selected?.status === "Active";
   const canIssue = !!copy && !!selected && eligible;
+
+  // The server decides the default due date. Runs when the screen opens and
+  // again after "issue another". If it fails, the box stays empty and the
+  // server applies the same default when the book is issued.
+  useEffect(() => {
+    if (issued) return;
+    let cancelled = false;
+
+    getBorrowDefaults()
+      .then((defaults) => {
+        if (cancelled) return;
+        setBorrowPeriodDays(defaults.borrowPeriodDays);
+        setDueDate((current) => current || defaults.defaultDueDate);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [issued]);
 
   async function search() {
     const value = term.trim();
@@ -136,7 +151,7 @@ export default function IssueBookPage() {
     setMatches([]);
     setSelected(null);
     setMemberError("");
-    setDueDate(plusDaysISO(14));
+    setDueDate("");
     setIssueError("");
   }
 
@@ -280,7 +295,11 @@ export default function IssueBookPage() {
               aria-label="Due date"
             />
           </label>
-          <div className={styles.helper}>Defaults to 14 days from today</div>
+          <div className={styles.helper}>
+            {borrowPeriodDays === null
+              ? "Leave empty for the standard borrow period"
+              : `Defaults to ${borrowPeriodDays} days from today`}
+          </div>
         </div>
       </section>
 

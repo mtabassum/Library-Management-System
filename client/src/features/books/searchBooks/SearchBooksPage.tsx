@@ -14,6 +14,7 @@ import type {
 } from "./types";
 import { SearchIcon } from "../../../components/icons";
 import styles from "./SearchBooksPage.module.css";
+import { formatDateOnly } from "../../../utils/date";
 
 const FIELDS: { value: BookSearchField; label: string }[] = [
   { value: "Title", label: "Title" },
@@ -55,14 +56,6 @@ function groupByBook(copies: SearchCopyItem[]): BookGroup[] {
     group.copies.push(c);
   }
   return [...groups.values()];
-}
-
-function formatDue(dueDate: string): string {
-  return new Date(dueDate).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 }
 
 export default function SearchBooksPage() {
@@ -371,7 +364,7 @@ function CopyRow({
           <>
             <span className={styles.borrowerName}>{copy.borrowerName}</span>
             {copy.dueDate && (
-              <span className={styles.due}>Due {formatDue(copy.dueDate)}</span>
+              <span className={styles.due}>Due {formatDateOnly(copy.dueDate)}</span>
             )}
           </>
         )}

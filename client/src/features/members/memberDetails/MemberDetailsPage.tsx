@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { findMembers, getMemberDetails } from "./memberDetailsApi";
-import { formatMoment } from "../../../utils/date";
+import { formatDateOnly, formatMoment } from "../../../utils/date";
 import type {
   CurrentBorrowing,
   HistoryEntry,
@@ -39,14 +39,6 @@ const STATUS_LABELS: Record<MemberStatus, string> = {
   2: "Inactive",
   3: "Deactivated",
 };
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 export default function MemberDetailsPage() {
   // memberId is optional: this component is registered at both /members and
@@ -589,7 +581,7 @@ function CurrentPanel({
             <div className={styles.meta}>
               <span className={styles.mono}>{item.copyCode}</span>
               <span>Issued {formatMoment(item.issueDate)}</span>
-              <span>Due {formatDate(item.dueDate)}</span>
+              <span>Due {formatDateOnly(item.dueDate)}</span>
               {item.isOverdue && (
                 <span className={`${styles.flag} ${styles.flagAlert}`}>
                   Overdue by {item.daysOverdue}{" "}
@@ -637,7 +629,7 @@ function HistoryPanel({ items }: { items: HistoryEntry[] }) {
               </div>
             </td>
             <td>{formatMoment(item.issueDate)}</td>
-            <td>{formatDate(item.dueDate)}</td>
+            <td>{formatDateOnly(item.dueDate)}</td>
             <td>
               {formatMoment(item.returnDate)}{" "}
               {item.wasReturnedLate ? (

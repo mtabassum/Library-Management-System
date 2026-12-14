@@ -16,6 +16,7 @@ import type {
 } from "./types";
 import { SearchIcon } from "../../../components/icons";
 import styles from "./BookDetailsPage.module.css";
+import { formatDateOnly } from "../../../utils/date";
 
 type LoadState = "idle" | "loading" | "done" | "error";
 
@@ -33,14 +34,6 @@ function fieldFromParam(param: string | null): BookSearchField | null {
 
 function paramFromField(field: BookSearchField): string {
   return FIELDS.find((f) => f.value === field)?.param ?? "title";
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 }
 
 // Navigation state set only when a book is opened from the pick list. Its
@@ -525,14 +518,14 @@ function NextAvailableChip({ summary }: { summary: AvailabilitySummary }) {
   if (summary.nextAvailable === 2 && due) {
     return (
       <span className={`${styles.chip} ${styles.chipWarn}`}>
-        Due back {formatDate(due)}
+        Due back {formatDateOnly(due)}
       </span>
     );
   }
   if (summary.nextAvailable === 3 && due) {
     return (
       <span className={`${styles.chip} ${styles.chipAlert}`}>
-        Overdue since {formatDate(due)}
+        Overdue since {formatDateOnly(due)}
       </span>
     );
   }
@@ -589,7 +582,7 @@ function CopyTable({
                       {copy.borrowerName ?? "—"}
                     </td>
                     <td className={copy.dueDate ? styles.mono : styles.dash}>
-                      {copy.dueDate ? formatDate(copy.dueDate) : "—"}
+                      {copy.dueDate ? formatDateOnly(copy.dueDate) : "—"}
                     </td>
                     <td>
                       {available ? (

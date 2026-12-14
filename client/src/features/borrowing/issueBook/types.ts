@@ -26,3 +26,9 @@ export interface IssueBookResult {
   issueDate: string;
   dueDate: string;
 }
+
+// --- Starting values: GET /borrowing/defaults ---
+export interface BorrowDefaults {
+  defaultDueDate: string; // calendar day, "2026-12-28"
+  borrowPeriodDays: number;
+}
